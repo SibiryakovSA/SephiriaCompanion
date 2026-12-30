@@ -1,0 +1,9 @@
+{
+  "format": 1, "id": "sephiria-companion", "name": "Sephiria Companion",
+  "version": "0.5.0", "author": "Personal companion",
+  "games": [{"steam": 2436940}],
+  "page": "page/index.html",
+  "link": {"listen": "tcp://127.0.0.1:27311", "framing": "lines", "token": true},
+  "install": {"files": [{"from": "game/AddOns/SephiriaCompanion", "to": "AddOns/SephiriaCompanion"}]},
+  "permissions": ["commands"]
+}

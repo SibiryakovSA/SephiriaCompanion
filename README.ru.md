@@ -4,7 +4,9 @@
 
 Приложение-компаньон для **Sephiria** на втором экране, созданное и протестированное на **AYN Thor**. Может подойти и другим двухэкранным Android-портативкам, запускающим совместимую ПК-версию игры локально.
 
-Проект использует **C#** для игрового AddOn и локального HTTP-сервера с событиями, **JavaScript, HTML и CSS** для интерфейса и **Java** для Android-приложения с WebView.
+Есть два варианта установки — пакет **DroidDeck** со встроенным игровым модом или отдельное **Android-приложение** с HTTP-версией мода. Выбери один вариант.
+
+![Sephiria на AYN Thor рядом с кошкой](docs/screenshots/ayn-thor-and-cat.jpg)
 
 Интерфейс поддерживает **русский и английский**. Названия и описания предметов остаются на языке игры.
 
@@ -19,6 +21,8 @@
 
 Сняты на AYN Thor. Язык игры — русский, интерфейса компаньона — английский.
 
+![Sephiria на верхнем экране AYN Thor](docs/screenshots/ayn-thor-gameplay.png)
+
 | HUD | Карта этажа |
 | :---: | :---: |
 | ![HUD](docs/screenshots/hud.png) | ![Карта этажа](docs/screenshots/map.png) |
@@ -26,6 +30,16 @@
 | ![Рюкзак](docs/screenshots/backpack.png) | ![Комбо](docs/screenshots/combos.png) |
 
 ## Установка
+
+### DroidDeck 0.9.1
+
+1. Скопируй файл `SephiriaCompanion-<version>.ddcompanion` в `Download/DroidDeck/Companions` на устройстве.
+2. На нижнем экране открой **Companion → Packages → All companions** и импортируй пакет.
+3. Включи **Sephiria Companion** для Sephiria и перезапусти игру, если она уже запущена.
+
+DroidDeck сам установит файлы мода. Отдельный APK не нужен.
+
+### Отдельное приложение Android
 
 1. Скопируй папку **AddOns** из архива релиза в основную директорию игры, рядом с **Sephiria.exe**.
 2. Установи **SephiriaCompanion-<version>.apk** на портативку.
@@ -44,6 +58,12 @@
 Пути также можно передать параметрами `-JavaHome` и `-AndroidSdk`. Результат: `artifacts/package-<version>/`, APK и ZIP.
 
 Библиотеки игры берутся из установленной копии и не распространяются. При сборке создаётся локальный ключ подписи в `tools/`; сохрани его для последующих обновлений APK. Инструменты, ключи и результаты сборки исключены из Git.
+
+Для сборки только пакета DroidDeck нужны PowerShell 7, .NET SDK 8 и установленная ПК-версия игры.
+
+```powershell
+.\scripts\build-droiddeck.ps1 -GameDirectory "PathToSephiria"
+```
 
 ---
 

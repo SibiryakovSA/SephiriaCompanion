@@ -3,7 +3,7 @@ namespace SephiriaCompanion
 {
     public static class JsonProtocol
     {
-        public const string Version = "0.4.2";
+        public const string Version = "0.5.0";
         static readonly JsonSerializerSettings Settings = new JsonSerializerSettings
         {
             TypeNameHandling = TypeNameHandling.None,

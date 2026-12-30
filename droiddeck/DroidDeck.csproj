@@ -1,0 +1,7 @@
+<Project>
+  <Import Project="../mod/SephiriaCompanion.csproj" />
+  <ItemGroup>
+    <EmbeddedResource Remove="../web/*"/>
+    <Compile Include="../mod/*.cs" Exclude="../mod/LocalServer.cs;../mod/EventHub.cs"/>
+  </ItemGroup>
+</Project>

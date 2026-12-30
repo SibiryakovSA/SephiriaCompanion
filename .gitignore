@@ -44,3 +44,4 @@ local.properties
 .vs/
 .DS_Store
 Thumbs.db
+*.ddcompanion

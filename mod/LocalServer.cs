@@ -94,7 +94,7 @@ namespace SephiriaCompanion
                     // Buffered reads prevent a socket syscall for every header byte.
                     // TcpClient owns the stream lifetime, including early rejections.
                     var stream = new BufferedStream(client.GetStream(), 8192);
-                    Serve(stream);
+                    Serve(stream, client.GetStream());
                     client.Client.Shutdown(SocketShutdown.Send);
                     // Drain bytes already available without adding a delay to every poll.
                     if (client.Available > 0)
@@ -111,14 +111,15 @@ namespace SephiriaCompanion
             finally { workers.Release(); }
         }
 
-        void Serve(Stream stream)
+        // Keep writes independent of buffered, unread request bytes on early rejection.
+        void Serve(Stream input, Stream stream)
         {
-            var request = ReadHeaders(stream);
+            var request = ReadHeaders(input, stream);
             if (request == null) return;
             if (!Trusted(request.Headers)) { Reply(stream, 403, "{}"); return; }
             if (request.Headers.ContainsKey("Transfer-Encoding")) { Reply(stream, 400, "{}"); return; }
             if (request.Method == "GET") ServeGet(stream, request);
-            else if (request.Method == "POST" && request.Path == "/command") ServeCommand(stream, request.Headers);
+            else if (request.Method == "POST" && request.Path == "/command") ServeCommand(input, stream, request.Headers);
             else Reply(stream, 405, "{}");
         }
 
@@ -128,13 +129,13 @@ namespace SephiriaCompanion
             public Dictionary<string, string> Headers;
         }
 
-        static Request ReadHeaders(Stream stream)
+        static Request ReadHeaders(Stream input, Stream stream)
         {
             var bytes = new byte[HeaderLimit];
             int length = 0;
             while (length < bytes.Length)
             {
-                int value = stream.ReadByte();
+                int value = input.ReadByte();
                 if (value < 0) return null;
                 bytes[length++] = (byte)value;
                 if (length >= 4 && bytes[length - 4] == 13 && bytes[length - 3] == 10 &&
@@ -235,7 +236,7 @@ namespace SephiriaCompanion
             finally { events.Remove(subscription); }
         }
 
-        void ServeCommand(Stream stream, Dictionary<string, string> headers)
+        void ServeCommand(Stream input, Stream stream, Dictionary<string, string> headers)
         {
             if (!Authorized(headers)) { Reply(stream, 403, "{}"); return; }
             if (!headers.TryGetValue("Content-Type", out var type) || !type.StartsWith("application/json", StringComparison.OrdinalIgnoreCase))
@@ -252,7 +253,7 @@ namespace SephiriaCompanion
             int received = 0;
             while (received < body.Length)
             {
-                int count = stream.Read(body, received, body.Length - received);
+                int count = input.Read(body, received, body.Length - received);
                 if (count == 0) return;
                 received += count;
             }
